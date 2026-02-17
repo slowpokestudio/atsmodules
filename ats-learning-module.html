@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATS Decoded — Job Application Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a23;
+    --surface2: #1e2330;
+    --accent: #5bffc8;
+    --accent2: #ff6b6b;
+    --accent3: #ffd166;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --border: #2a2f3e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 32px 24px 24px;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100px; right: -100px;
+    height: 300px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(91,255,200,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(91,255,200,0.1);
+    border: 1px solid rgba(91,255,200,0.3);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 17px;
+    color: #9ca3af;
+    max-width: 540px;
+    font-weight: 300;
+    margin-bottom: 32px;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    max-width: 900px;
+    margin: 0 auto 8px;
+    padding: 0 24px;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00d4ff);
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    padding: 0 24px;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  /* MODULE CARDS */
+  .module {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .module.active { border-color: rgba(91,255,200,0.3); }
+  .module.completed { border-color: rgba(91,255,200,0.15); opacity: 0.8; }
+
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .module-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .module.active .module-num {
+    background: rgba(91,255,200,0.1);
+    border-color: rgba(91,255,200,0.4);
+    color: var(--accent);
+  }
+  .module.completed .module-num {
+    background: rgba(91,255,200,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .module-meta { flex: 1; }
+  .module-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  .module-desc { font-size: 13px; color: var(--muted); }
+  .module-tag {
+    font-size: 11px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface2);
+    color: var(--muted);
+  }
+  .chevron {
+    color: var(--muted);
+    transition: transform 0.3s;
+    font-size: 18px;
+  }
+  .module.open .chevron { transform: rotate(180deg); }
+
+  /* MODULE BODY */
+  .module-body {
+    display: none;
+    padding: 0 24px 24px;
+  }
+  .module.open .module-body { display: block; }
+
+  .divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+
+  /* CONTENT BLOCKS */
+  .explainer {
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .explainer strong { color: var(--accent); font-weight: 500; }
+
+  .tip-box {
+    border-left: 3px solid var(--accent3);
+    background: rgba(255,209,102,0.05);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #d4b86a;
+  }
+  .tip-box strong { color: var(--accent3); }
+
+  .warn-box {
+    border-left: 3px solid var(--accent2);
+    background: rgba(255,107,107,0.05);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #c97070;
+  }
+  .warn-box strong { color: var(--accent2); }
+
+  /* COMPARISON TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  .compare-table th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .compare-table th:first-child { border-radius: 8px 0 0 0; }
+  .compare-table th:last-child { border-radius: 0 8px 0 0; }
+  .compare-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .good { color: #5bffc8; }
+  .bad { color: #ff6b6b; }
+  .good-bg { background: rgba(91,255,200,0.04); }
+  .bad-bg { background: rgba(255,107,107,0.04); }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; margin-bottom: 20px; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 12px;
+  }
+  .checklist li.checked .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0f14;
+  }
+  .checklist li.checked span { text-decoration: line-through; color: var(--muted); }
+
+  /* QUIZ */
+  .quiz-question {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .quiz-option {
+    background: #252b3b;
+    border: 1px solid #3a4158;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #d0d5e8;
+    font-weight: 400;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .quiz-option:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-option.correct { background: rgba(91,255,200,0.1); border-color: var(--accent); color: var(--accent); }
+  .quiz-option.wrong { background: rgba(255,107,107,0.1); border-color: var(--accent2); color: var(--accent2); }
+  .quiz-option.disabled { pointer-events: none; }
+  .quiz-feedback {
+    font-size: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(91,255,200,0.08); color: var(--accent); border: 1px solid rgba(91,255,200,0.2); }
+  .quiz-feedback.wrong-fb { background: rgba(255,107,107,0.08); color: #ff9f9f; border: 1px solid rgba(255,107,107,0.2); }
+
+  /* BEFORE/AFTER */
+  .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .ba-box { border-radius: 10px; padding: 16px; font-size: 13px; line-height: 1.6; }
+  .ba-box.before { background: rgba(255,107,107,0.06); border: 1px solid rgba(255,107,107,0.2); }
+  .ba-box.after { background: rgba(91,255,200,0.06); border: 1px solid rgba(91,255,200,0.2); }
+  .ba-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .ba-box.before .ba-label { color: var(--accent2); }
+  .ba-box.after .ba-label { color: var(--accent); }
+
+  /* COMPLETE BTN */
+  .complete-btn {
+    background: linear-gradient(135deg, var(--accent), #00d4ff);
+    color: #0d0f14;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .complete-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .complete-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  /* FINAL CARD */
+  .final-card {
+    background: var(--surface);
+    border: 1px solid rgba(91,255,200,0.2);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin-top: 32px;
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(91,255,200,0.08) 0%, transparent 60%);
+  }
+  .final-card.show { display: block; }
+  .final-icon { font-size: 48px; margin-bottom: 16px; }
+  .final-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .final-card p { color: var(--muted); max-width: 440px; margin: 0 auto 24px; font-size: 15px; }
+
+  .keyword-pill {
+    display: inline-block;
+    background: rgba(91,255,200,0.1);
+    border: 1px solid rgba(91,255,200,0.25);
+    color: var(--accent);
+    font-size: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin: 3px;
+  }
+
+  .byline {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: 0.3px;
+  }
+  .byline strong { color: #9ca3af; font-weight: 500; }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid rgba(91,255,200,0.35);
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+  .share-btn:hover { background: rgba(91,255,200,0.08); border-color: var(--accent); }
+
+  .share-toast {
+    display: inline-block;
+    margin-top: 12px;
+    background: rgba(91,255,200,0.12);
+    border: 1px solid rgba(91,255,200,0.25);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .share-toast.visible { opacity: 1; }
+
+  @media(max-width: 600px) {
+    .hero { padding: 20px 16px 16px; }
+    .container { padding: 0 16px 40px; }
+    .progress-bar-wrap, .progress-label { padding: 0 16px; }
+    .ba-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">📄 Beginner's Guide</div>
+  <h1>Beat the <span>ATS</span><br>Get Seen by Humans</h1>
+  <p class="hero-sub">5 interactive modules to help your resume survive the robots — and land on a recruiter's desk.</p>
+  <p class="byline">Made by <strong>Layla Rapp</strong> using <strong>Claude</strong></p>
+</div>
+
+<div class="progress-bar-wrap"><div class="progress-bar-inner" id="progressBar"></div></div>
+<div class="progress-label" id="progressLabel">0 of 5 modules completed</div>
+
+<div class="container">
+
+  <!-- MODULE 1 -->
+  <div class="module" id="mod1">
+    <div class="module-header" onclick="toggleModule(1)">
+      <div class="module-num">1</div>
+      <div class="module-meta">
+        <div class="module-title">What is an ATS?</div>
+        <div class="module-desc">Understand the gatekeeper between you and a recruiter</div>
+      </div>
+      <div class="module-tag">Concept</div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="module-body">
+      <div class="divider"></div>
+      <div class="explainer">
+        An <strong>Applicant Tracking System (ATS)</strong> is software used by most companies to manage job applications. When you apply online, your resume usually doesn't go straight to a human — it goes into a database first.<br><br>
+        The ATS <strong>scans your resume for keywords, formatting, and relevance</strong> to the job description. Only resumes that score well get flagged for human review. Estimates suggest <strong>75% of resumes are rejected</strong> by ATS before a human ever sees them.
+      </div>
+      <div class="tip-box"><strong>💡 Think of it like this:</strong> The ATS is a search engine. If your resume doesn't contain the right words, it won't show up in results — no matter how qualified you are.</div>
+      <div class="warn-box"><strong>⚠️ Reality check:</strong> Large companies receive hundreds or thousands of applications per job. ATS software makes it manageable — but it also means you're writing for a robot first, a human second.</div>
+
+      <div class="quiz-question">Quick check: What does ATS primarily look for in your resume?</div>
+      <div class="quiz-options" id="q1">
+        <button class="quiz-option" onclick="answer(this,'q1',false)">Your personality and creativity</button>
+        <button class="quiz-option" onclick="answer(this,'q1',true)">Keywords, formatting, and relevance to the job</button>
+        <button class="quiz-option" onclick="answer(this,'q1',false)">The length and font of your resume</button>
+      </div>
+      <div class="quiz-feedback" id="q1-fb"></div>
+      <button class="complete-btn" id="btn1" onclick="completeModule(1)" disabled>Mark Complete ✓</button>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module" id="mod2">
+    <div class="module-header" onclick="toggleModule(2)">
+      <div class="module-num">2</div>
+      <div class="module-meta">
+        <div class="module-title">Keywords: The Core of ATS</div>
+        <div class="module-desc">How to find and use the right words from a job posting</div>
+      </div>
+      <div class="module-tag">Strategy</div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="module-body">
+      <div class="divider"></div>
+      <div class="explainer">
+        The ATS compares your resume against the <strong>job description</strong>. Words that appear in the job posting — especially under "requirements" and "responsibilities" — are the keywords the system is looking for.<br><br>
+        <strong>How to extract keywords:</strong><br>
+        1. Copy the job description into a text doc<br>
+        2. Highlight all skills, tools, qualifications, and job titles<br>
+        3. Check which ones you actually have — use those exact words in your resume
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px; font-family:'Syne',sans-serif; font-weight:700; letter-spacing:1px; text-transform:uppercase;">Example keywords from a Marketing Coordinator posting:</p>
+        <div>
+          <span class="keyword-pill">SEO</span>
+          <span class="keyword-pill">Content Management</span>
+          <span class="keyword-pill">Google Analytics</span>
+          <span class="keyword-pill">Social Media Marketing</span>
+          <span class="keyword-pill">HubSpot</span>
+          <span class="keyword-pill">Campaign Management</span>
+          <span class="keyword-pill">Copywriting</span>
+          <span class="keyword-pill">B2B Marketing</span>
+        </div>
+      </div>
+
+      <div class="tip-box"><strong>💡 Use exact phrasing:</strong> If the job says "project management," don't just write "managed projects." The ATS matches exact or near-exact terms. Mirror the language of the posting.</div>
+      <div class="warn-box"><strong>⚠️ Don't keyword stuff:</strong> Pasting keywords 50 times in white font is an old trick that modern ATS software (and humans) can detect. Use keywords naturally in context.</div>
+
+      <div class="quiz-question">A job posting says "Proficiency in Microsoft Excel." You're skilled with Excel. What should you write on your resume?</div>
+      <div class="quiz-options" id="q2">
+        <button class="quiz-option" onclick="answer(this,'q2',false)">Experienced with spreadsheets and data tools</button>
+        <button class="quiz-option" onclick="answer(this,'q2',true)">Proficient in Microsoft Excel</button>
+        <button class="quiz-option" onclick="answer(this,'q2',false)">Expert-level computer skills</button>
+      </div>
+      <div class="quiz-feedback" id="q2-fb"></div>
+      <button class="complete-btn" id="btn2" onclick="completeModule(2)" disabled>Mark Complete ✓</button>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module" id="mod3">
+    <div class="module-header" onclick="toggleModule(3)">
+      <div class="module-num">3</div>
+      <div class="module-meta">
+        <div class="module-title">ATS-Friendly Formatting</div>
+        <div class="module-desc">What to use — and what to never put on your resume</div>
+      </div>
+      <div class="module-tag">Format</div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="module-body">
+      <div class="divider"></div>
+      <div class="explainer">
+        ATS software <strong>reads your resume like plain text</strong>. Fancy formatting that looks great to humans can confuse or break the parser — causing key information to be skipped entirely.
+      </div>
+
+      <table class="compare-table">
+        <tr>
+          <th>✅ ATS Loves This</th>
+          <th>❌ ATS Hates This</th>
+        </tr>
+        <tr class="good-bg">
+          <td class="good">Simple .docx or .pdf files</td>
+          <td class="bad">Fancy Canva/infographic resumes</td>
+        </tr>
+        <tr>
+          <td class="good">Standard section headers (Experience, Education, Skills)</td>
+          <td class="bad">Creative headers like "My Story" or "What I've Built"</td>
+        </tr>
+        <tr class="good-bg">
+          <td class="good">Bullet points (standard •)</td>
+          <td class="bad">Tables, text boxes, or multi-column layouts</td>
+        </tr>
+        <tr>
+          <td class="good">Job title listed as-is (e.g. "Software Engineer")</td>
+          <td class="bad">Logos, icons, or images in place of text</td>
+        </tr>
+        <tr class="good-bg">
+          <td class="good">Dates written clearly: Jan 2022 – Mar 2024</td>
+          <td class="bad">Headers or footers for contact info</td>
+        </tr>
+      </table>
+
+      <div class="tip-box"><strong>💡 File format tip:</strong> When applying online, submit a .docx unless the job explicitly asks for PDF. Many ATS systems parse Word documents more reliably.</div>
+
+      <div class="quiz-question">You designed a beautiful resume with two columns, icons, and a sidebar. What will the ATS likely do?</div>
+      <div class="quiz-options" id="q3">
+        <button class="quiz-option" onclick="answer(this,'q3',false)">Rank it higher because it looks professional</button>
+        <button class="quiz-option" onclick="answer(this,'q3',false)">Read it perfectly — ATS handles all formats</button>
+        <button class="quiz-option" onclick="answer(this,'q3',true)">Scramble or miss key information, lowering your score</button>
+      </div>
+      <div class="quiz-feedback" id="q3-fb"></div>
+      <button class="complete-btn" id="btn3" onclick="completeModule(3)" disabled>Mark Complete ✓</button>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module" id="mod4">
+    <div class="module-header" onclick="toggleModule(4)">
+      <div class="module-num">4</div>
+      <div class="module-meta">
+        <div class="module-title">Tailoring Your Resume</div>
+        <div class="module-desc">Why one resume doesn't fit all jobs — and how to fix it fast</div>
+      </div>
+      <div class="module-tag">Skill</div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="module-body">
+      <div class="divider"></div>
+      <div class="explainer">
+        Sending the same resume to every job is one of the most common mistakes. Each job posting has a <strong>unique set of keywords and requirements</strong>. A tailored resume matches those specifics — a generic one doesn't.<br><br>
+        You don't need to rewrite your resume from scratch each time. Focus on <strong>three areas</strong>: your summary/objective, your skills section, and the first bullet under each job role.
+      </div>
+
+      <div class="ba-grid">
+        <div class="ba-box before">
+          <div class="ba-label">❌ Generic (one-size-fits-all)</div>
+          "Experienced professional with strong communication and organizational skills seeking a role in a dynamic company."
+        </div>
+        <div class="ba-box after">
+          <div class="ba-label">✅ Tailored (for a Project Coordinator role)</div>
+          "Detail-oriented Project Coordinator with 2 years managing cross-functional teams, tracking deliverables in Asana, and coordinating stakeholder communication."
+        </div>
+      </div>
+
+      <div class="tip-box"><strong>💡 15-minute tailoring process:</strong> (1) Read the job description. (2) Highlight 5-8 key skills/requirements. (3) Check your resume — add any you have but haven't mentioned. (4) Update your summary to reflect the role's language.</div>
+
+      <div class="quiz-question">What's the most important section to tailor first when customizing your resume?</div>
+      <div class="quiz-options" id="q4">
+        <button class="quiz-option" onclick="answer(this,'q4',false)">References section</button>
+        <button class="quiz-option" onclick="answer(this,'q4',true)">Professional summary and skills section</button>
+        <button class="quiz-option" onclick="answer(this,'q4',false)">Your home address and contact info</button>
+      </div>
+      <div class="quiz-feedback" id="q4-fb"></div>
+      <button class="complete-btn" id="btn4" onclick="completeModule(4)" disabled>Mark Complete ✓</button>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module" id="mod5">
+    <div class="module-header" onclick="toggleModule(5)">
+      <div class="module-num">5</div>
+      <div class="module-meta">
+        <div class="module-title">Your ATS Pre-Submit Checklist</div>
+        <div class="module-desc">Check every box before you hit Apply</div>
+      </div>
+      <div class="module-tag">Checklist</div>
+      <div class="chevron">▾</div>
+    </div>
+    <div class="module-body">
+      <div class="divider"></div>
+      <div class="explainer">Use this checklist every time you apply for a job. Click each item to check it off as you review your resume.</div>
+      <ul class="checklist" id="checklist">
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>I've read the full job description and highlighted keywords</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>My resume uses the exact language from the job posting for skills I have</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>My resume is a clean, single-column format (no tables or text boxes)</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>I'm submitting a .docx or PDF (as specified by the employer)</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>My contact info is in the main body — not in a header/footer</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>I've updated my professional summary to reflect this specific role</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>My job titles and dates are clearly formatted</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>I haven't used images, logos, or icons to represent information</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>I've included a Skills section with relevant hard skills listed</span></li>
+        <li onclick="checkItem(this)"><div class="check-box"></div><span>I've proofread for typos (ATS can't fix spelling, and neither can a recruiter's patience)</span></li>
+      </ul>
+      <div id="checklist-score" style="font-size:13px; color:var(--muted); margin-bottom:16px;"></div>
+      <button class="complete-btn" id="btn5" onclick="completeModule(5)" disabled>Mark Complete ✓</button>
+    </div>
+  </div>
+
+  <!-- FINAL CARD -->
+  <div class="final-card" id="finalCard">
+    <div class="final-icon">🎉</div>
+    <h2>Module Complete!</h2>
+    <p>You now understand how ATS works, how to use keywords, format your resume, and tailor it for every application. You're ready to get past the bots and in front of real people.</p>
+    <div style="margin-bottom:24px;">
+      <span class="keyword-pill">ATS ✓</span>
+      <span class="keyword-pill">Keywords ✓</span>
+      <span class="keyword-pill">Formatting ✓</span>
+      <span class="keyword-pill">Tailoring ✓</span>
+      <span class="keyword-pill">Pre-Submit Checklist ✓</span>
+    </div>
+    <p style="font-size:13px; color:var(--muted);">Next step: Apply these skills to a real job posting — pick one you're interested in and try tailoring your resume using what you've learned today.</p>
+    <button class="share-btn" onclick="shareModule()">
+      <span>🔗</span> Share This Module
+    </button>
+    <div id="share-toast" class="share-toast">Link copied to clipboard!</div>
+  </div>
+
+</div>
+
+<script>
+  const completed = new Set();
+  const quizAnswered = {};
+
+  function toggleModule(num) {
+    const mod = document.getElementById('mod' + num);
+    const isOpen = mod.classList.contains('open');
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('open', 'active'));
+    if (!isOpen) {
+      mod.classList.add('open', 'active');
+    }
+  }
+
+  function answer(btn, qid, isCorrect) {
+    if (quizAnswered[qid]) return;
+    const fb = document.getElementById(qid + '-fb');
+    if (isCorrect) {
+      quizAnswered[qid] = true;
+      const options = document.querySelectorAll(`#${qid} .quiz-option`);
+      options.forEach(o => o.classList.add('disabled'));
+      btn.classList.add('correct');
+      fb.textContent = '✅ Correct! ' + getFeedback(qid, true);
+      fb.className = 'quiz-feedback show correct-fb';
+      const modNum = qid.replace('q','');
+      document.getElementById('btn' + modNum).disabled = false;
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      fb.textContent = '❌ Not quite — try again! ' + getFeedback(qid, false);
+      fb.className = 'quiz-feedback show wrong-fb';
+    }
+  }
+
+  function getFeedback(qid, correct) {
+    const map = {
+      q1: { t: 'ATS is a search engine for resumes — keywords, formatting, and relevance are everything.', f: 'ATS software is not able to assess personality. It scans for specific keywords and structure.' },
+      q2: { t: 'Mirroring the job posting exact phrasing is one of the most effective ATS strategies.', f: 'Generic phrases like "spreadsheets" may not match the ATS keyword "Microsoft Excel." Be specific.' },
+      q3: { t: 'Multi-column, icon-heavy designs confuse most ATS parsers and cause data to be misread or dropped.', f: 'ATS parsers read linearly and struggle with columns, icons, and decorative elements.' },
+      q4: { t: 'Your summary and skills section appear first and carry the most keyword weight in ATS scoring.', f: 'Contact info and references have no keyword value. Lead with your summary and skills.' },
+    };
+    return correct ? map[qid]?.t : map[qid]?.f;
+  }
+
+  function checkItem(li) {
+    li.classList.toggle('checked');
+    const all = document.querySelectorAll('#checklist li');
+    const checked = document.querySelectorAll('#checklist li.checked').length;
+    const score = document.getElementById('checklist-score');
+    score.textContent = checked + ' of ' + all.length + ' items checked';
+    if (checked >= 8) {
+      document.getElementById('btn5').disabled = false;
+    }
+  }
+
+  function completeModule(num) {
+    completed.add(num);
+    const mod = document.getElementById('mod' + num);
+    mod.classList.remove('open', 'active');
+    mod.classList.add('completed');
+    mod.querySelector('.module-num').textContent = '✓';
+    updateProgress();
+    if (completed.size === 5) {
+      document.getElementById('finalCard').classList.add('show');
+      document.getElementById('finalCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function updateProgress() {
+    const pct = (completed.size / 5) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = completed.size + ' of 5 modules completed';
+  }
+
+  function shareModule() {
+    const toast = document.getElementById('share-toast');
+    const text = 'Beat the ATS — a free beginner guide to optimizing job applications for Applicant Tracking Systems. Made by Layla Rapp using Claude.';
+    
+    // Try clipboard API first
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(toast)).catch(() => fallbackCopy(text, toast));
+    } else {
+      fallbackCopy(text, toast);
+    }
+  }
+
+  function fallbackCopy(text, toast) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); showToast(toast); } catch(e) { toast.textContent = 'Copy failed — try manually!'; showToast(toast); }
+    document.body.removeChild(ta);
+  }
+
+  function showToast(toast) {
+    toast.textContent = 'Copied to clipboard!';
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2500);
+  }
+
+  // Auto-enable btn5
+  toggleModule(1);
+</script>
+</body>
+</html>
